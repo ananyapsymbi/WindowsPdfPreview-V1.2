@@ -6,15 +6,10 @@ import win32con
 import subprocess
 import tkinter as tk
 from tkinter import messagebox
-
-# The official native Windows PDF Thumbnail Provider Handler GUID
 NATIVE_PDF_PREVIEW_GUID = "{FFE2A43C-56B9-43c9-9A7B-320D10AF7538}"
-
-# Target Windows registry path for processing file extensions via shell
 REG_BASE = r".pdf\ShellEx"
 REG_SUBKEY = r"{E357FCCD-A995-4576-B01F-234630154E96}"
 FULL_PATH = f"{REG_BASE}\\{REG_SUBKEY}"
-
 def is_admin():
     """Checks if the script is running with elevated administrative rights."""
     try:
@@ -43,26 +38,24 @@ def force_refresh_explorer():
     except Exception:
         return False
 
+
+
 def enable_previews():
     """Hooks the native Windows PDF engine directly into File Explorer."""
     if not is_admin():
-        run_as_admin()
-        
+        run_as_admin()        
     try:
         # Step-by-step registry tree creation to avoid errors
         base_key = win32api.RegCreateKeyEx(win32con.HKEY_CLASSES_ROOT, REG_BASE, win32con.KEY_WRITE)[0]
         win32api.RegCloseKey(base_key)
-        
         # Set the subkey handler value
         key = win32api.RegCreateKeyEx(win32con.HKEY_CLASSES_ROOT, FULL_PATH, win32con.KEY_WRITE)[0]
         win32api.RegSetValueEx(key, "", 0, win32con.REG_SZ, NATIVE_PDF_PREVIEW_GUID)
         win32api.RegCloseKey(key)
-        
         force_refresh_explorer()
         messagebox.showinfo("Success", "🚀 PDF Icon Previews have been ENABLED!\n\nWindows Explorer has restarted to apply changes instantly.")
     except Exception as e:
         messagebox.showerror("Error", f"Failed to modify system registry:\n{str(e)}")
-
 def disable_previews():
     """Deletes the registry configuration to revert back to default file icons."""
     if not is_admin():
